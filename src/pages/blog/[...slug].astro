@@ -13,8 +13,18 @@ type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
 const { Content } = await render(post);
+
+const plain = (post.body ?? '')
+	.replace(/```[\s\S]*?```/g, ' ')
+	.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+	.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+	.replace(/[#>*_`~|-]/g, ' ');
+const hanCount = (plain.match(/[㐀-鿿]/g) ?? []).length;
+const latinCount = (plain.match(/[A-Za-z0-9]+/g) ?? []).length;
+const wordCount = hanCount + latinCount;
+const readMinutes = Math.max(1, Math.ceil(hanCount / 300));
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} wordCount={wordCount} readMinutes={readMinutes}>
 	<Content />
 </BlogPost>
